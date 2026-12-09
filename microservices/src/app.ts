@@ -1,3 +1,4 @@
+
 import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
 
@@ -53,9 +54,15 @@ const UpdateProductSchema = t.Object({
 });
 
 export const app = new Elysia()
+  // Week 7 Authentication Demo
+  .use(authDemoRoutes)
+
+  // Health Check
   .get("/health", () => ({ status: "ok" as const }), {
     response: t.Object({ status: t.Literal("ok") }),
   })
+
+  // Product API
   .group("/api/v1/Product", (app) =>
     app
       .get("/", () => ({ data: listProducts() }), {
@@ -66,46 +73,33 @@ export const app = new Elysia()
           422: ErrorResponseSchema,
         },
       })
-      .get("/:id", ({ params, set }) => {
-  try {
-    return { data: getProductById(params.id) };
-  } catch (error) {
-    if (error instanceof ProductServiceError) {
-      set.status = error.status;
-      return {
-        error: {
-          code: error.code,
-          message: error.message,
-        },
-      };
-    }
 
-    throw error;
-  }
-}, {
-        response: {
-          200: t.Object({ data: ProductSchema }),
-          404: ErrorResponseSchema,
+      .get(
+        "/:id",
+        ({ params, set }) => {
+          try {
+            return { data: getProductById(params.id) };
+          } catch (error) {
+            if (error instanceof ProductServiceError) {
+              set.status = error.status;
+              return {
+                error: {
+                  code: error.code,
+                  message: error.message,
+                },
+              };
+            }
+
+            throw error;
+          }
         },
-      })
-     .post(
-  "/",
-  ({ body, set }) => {
-    try {
-      set.status = 201;
-      return {
-        data: createProduct(body as CreateProductInput),
-      };
-    } catch (error) {
-      if (error instanceof ProductServiceError) {
-        set.status = error.status;
-        return {
-          error: {
-            code: error.code,
-            message: error.message,
+        {
+          response: {
+            200: t.Object({ data: ProductSchema }),
+            404: ErrorResponseSchema,
           },
-        };
-      }
+        },
+      )
 
       throw error;
     }
