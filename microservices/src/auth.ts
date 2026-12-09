@@ -1,4 +1,3 @@
-
 import { Elysia } from 'elysia';
 
 type DemoUser = {
@@ -8,60 +7,66 @@ type DemoUser = {
 
 const demoSessions = new Map<string, DemoUser>([
   ['week7-test-buyer', { id: 'buyer-01', role: 'buyer' }],
-  ['week7-test-admin', { id: 'admin-01', role: 'admin' }]
+  ['week7-test-admin', { id: 'admin-01', role: 'admin' }],
 ]);
 
 export const authDemoRoutes = new Elysia({
-  name: 'week7-auth-demo'
+  name: 'week7-auth-demo',
 })
   .derive(({ cookie: { demo_session } }) => {
-  const sessionId = demo_session?.value;
+    const sessionId = demo_session?.value;
 
-  const currentUser =
-    typeof sessionId === 'string'
-      ? demoSessions.get(sessionId) ?? null
-      : null;
+    const currentUser =
+      typeof sessionId === 'string'
+        ? demoSessions.get(sessionId) ?? null
+        : null;
 
-  return { currentUser };
-})
+    return { currentUser };
+  })
 
-  .get('/api/v1/week7/demo/resources', ({ currentUser, status }) => {
+  // Products: buyer และ admin เข้าถึงได้
+  .get('/api/v1/week7/demo/products', ({ currentUser, status }) => {
     if (!currentUser) {
       return status(401, {
-        error: { code: 'UNAUTHENTICATED' }
+        error: { code: 'UNAUTHENTICATED' },
       });
     }
 
     return {
       data: [
         {
-          id: 'res-201',
-          code: 'ADP-USB-C-01',
-          name: 'USB-C Adapter'
+          id: 'p001',
+          code: 'notebook',
+          name: 'สมุด',
+          satang: 29000,
+          available: true,
         },
         {
-          id: 'res-202',
-          code: 'KBD-WL-02',
-          name: 'Wireless Keyboard'
-        }
-      ]
+          id: 'p002',
+          code: 'pen',
+          name: 'ปากกา',
+          satang: 12900,
+          available: true,
+        },
+      ],
     };
   })
 
+  // Admin Audit: เฉพาะ admin เท่านั้น
   .get('/api/v1/week7/demo/admin/audit', ({ currentUser, status }) => {
     if (!currentUser) {
       return status(401, {
-        error: { code: 'UNAUTHENTICATED' }
+        error: { code: 'UNAUTHENTICATED' },
       });
     }
 
     if (currentUser.role !== 'admin') {
       return status(403, {
-        error: { code: 'FORBIDDEN' }
+        error: { code: 'FORBIDDEN' },
       });
     }
 
     return {
-      data: { allowed: true }
+      data: { allowed: true },
     };
   });
