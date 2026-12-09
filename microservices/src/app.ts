@@ -1,13 +1,28 @@
 import { Elysia, t } from "elysia";
-import {
-  createProduct,
-  deleteProduct,
-  getProductById,
-  listProducts,
-  ProductServiceError,
-  updateProduct,
-  type CreateProductInput,
-} from "./product";
+import { getCatalogProducts } from "./catalog";
+
+
+const CatalogProductSchema = t.Object({
+  id: t.String(),
+  name: t.String(),
+  priceSatang: t.Number({ minimum: 0 }),
+  available: t.Boolean(),
+});
+
+const CatalogListSchema = t.Object({
+  data: t.Array(CatalogProductSchema),
+});
+
+const CatalogValidationErrorSchema = t.Object({
+  error: t.Object({
+    code: t.Literal("VALIDATION_ERROR"),
+    message: t.Literal("available must be true or false"),
+    details: t.Array(t.Object({
+      field: t.Literal("available"),
+      reason: t.Literal("invalid_value"),
+    })),
+  }),
+});
 
 const ProductSchema = t.Object({
   id: t.String(),
@@ -103,72 +118,33 @@ export const app = new Elysia()
       422: ErrorResponseSchema,
     },
   },
-
-      )
-      .put(
-        "/:id",
-        ({ params, body }) => ({
-          data: updateProduct(params.id, body),
-        }),
-        {
-          body: UpdateProductSchema,
-          response: {
-            200: t.Object({ data: ProductSchema }),
-            404: ErrorResponseSchema,
-            409: ErrorResponseSchema,
-            422: ErrorResponseSchema,
-          },
+).get(
+  "/api/v1/catalog/products",
+  ({ query, set }) => {
+    const value = query.available;
+    if (value !== undefined && value !== "true" && value !== "false") {
+      set.status = 422;
+      return {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "available must be true or false",
+          details: [{ field: "available", reason: "invalid_value" }],
         },
-      )
-      .delete("/:id", ({ params }) => ({
-        data: deleteProduct(params.id),
-      }), {
-        response: {
-          200: t.Object({
-            data: t.Object({
-              id: t.String(),
-              deleted: t.Literal(true),
-            }),
-          }),
-          404: ErrorResponseSchema,
-        },
-      }),
-  )
-.onError(({ code, error, set }) => {
-  console.log("ON ERROR CALLED:", code, error);
-  const productError = error as ProductServiceError;
+      };
+    }
 
-  if ((error as Error).name === "ProductServiceError") {
-    set.status = productError.status;
-    set.headers["content-type"] = "application/json";
-
-    return {
-      error: {
-        code: productError.code,
-        message: productError.message,
-      },
-    };
-  }
-
-  if (code === "VALIDATION") {
-    set.status = 422;
-    set.headers["content-type"] = "application/json";
-
-    return {
-      error: {
-        code: "VALIDATION_ERROR",
-        message: "Invalid request data",
-      },
-    };
-  }
-
-  set.status = 500;
-  set.headers["content-type"] = "application/json";
-
-  return {
-    error: {
-      code: "INTERNAL_SERVER_ERROR",
-      message: "Internal server error",
+    const available =
+      value === undefined ? undefined : value === "true";
+    return { data: getCatalogProducts(available) };
+  },
+  {
+    query: t.Object({ available: t.Optional(t.String()) }),
+    response: {
+      200: CatalogListSchema,
+      422: CatalogValidationErrorSchema,
     },
-  };
-});
+  },
+)
+
+
+
