@@ -12,12 +12,12 @@ try {
   if (!existing) {
     db.insert(products)
       .values({
-        id: "demo-product-001",
-        sku: "DEMO-001",
-        name: "Sample notebook",
-        priceCents: 12900,
-        createdAt: new Date(),
-      })
+    id: "p001",
+    code: "notebook",
+    name: "สมุด",
+    satang: 12900,
+    available: true,
+  })
       .run();
   }
 
