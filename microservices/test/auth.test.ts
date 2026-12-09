@@ -1,5 +1,22 @@
-import { expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { authDemoRoutes } from '../src/auth';
+
+const products = [
+  {
+    id: 'p001',
+    code: 'notebook',
+    name: 'สมุด',
+    satang: 29000,
+    available: true
+  },
+  {
+    id: 'p002',
+    code: 'pen',
+    name: 'ปากกา',
+    satang: 12900,
+    available: true
+  }
+];
 
 function request(path: string, cookie?: string) {
   const headers = new Headers();
@@ -13,72 +30,61 @@ function request(path: string, cookie?: string) {
   );
 }
 
-test('rejects a request without a session', async () => {
-  const response = await request(
-    '/api/v1/week7/demo/resources'
-  );
+describe('Week 7 Authentication Demo', () => {
+  test('rejects a request without a session', async () => {
+    const response = await request(
+      '/api/v1/week7/demo/products'
+    );
 
-  expect(response.status).toBe(401);
-  expect(await response.json()).toEqual({
-    error: { code: 'UNAUTHENTICATED' }
-  });
-});
-
-test('rejects an unknown session', async () => {
-  const response = await request(
-    '/api/v1/week7/demo/resources',
-    'demo_session=unknown'
-  );
-
-  expect(response.status).toBe(401);
-  expect(await response.json()).toEqual({
-    error: { code: 'UNAUTHENTICATED' }
-  });
-});
-
-test('allows buyer resources but denies admin audit', async () => {
-  const cookie = 'demo_session=week7-test-buyer';
-
-  const resources = await request(
-    '/api/v1/week7/demo/resources',
-    cookie
-  );
-
-  const audit = await request(
-    '/api/v1/week7/demo/admin/audit',
-    cookie
-  );
-
-  expect(resources.status).toBe(200);
-  expect(await resources.json()).toEqual({
-    data: [
-      {
-        id: 'res-201',
-        code: 'ADP-USB-C-01',
-        name: 'USB-C Adapter'
-      },
-      {
-        id: 'res-202',
-        code: 'KBD-WL-02',
-        name: 'Wireless Keyboard'
-      }
-    ]
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({
+      error: { code: 'UNAUTHENTICATED' }
+    });
   });
 
-  expect(audit.status).toBe(403);
-  expect(await audit.json()).toEqual({
-    error: { code: 'FORBIDDEN' }
+  test('rejects an unknown session', async () => {
+    const response = await request(
+      '/api/v1/week7/demo/products',
+      'demo_session=unknown-session'
+    );
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({
+      error: { code: 'UNAUTHENTICATED' }
+    });
   });
-});
 
-test('allows the seeded admin session to access admin audit', async () => {
-  const response = await request(
-    '/api/v1/week7/demo/admin/audit',
-    'demo_session=week7-test-admin'
-  );
+  test('allows buyer to access products but denies admin audit', async () => {
+    const productsResponse = await request(
+      '/api/v1/week7/demo/products',
+      'demo_session=week7-test-buyer'
+    );
 
-  expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({
-    data: { allowed: true }
+    expect(productsResponse.status).toBe(200);
+    expect(await productsResponse.json()).toEqual({
+      data: products
+    });
+
+    const auditResponse = await request(
+      '/api/v1/week7/demo/admin/audit',
+      'demo_session=week7-test-buyer'
+    );
+
+    expect(auditResponse.status).toBe(403);
+    expect(await auditResponse.json()).toEqual({
+      error: { code: 'FORBIDDEN' }
+    });
+  });
+
+  test('allows the seeded admin session to access admin audit', async () => {
+    const response = await request(
+      '/api/v1/week7/demo/admin/audit',
+      'demo_session=week7-test-admin'
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      data: { allowed: true }
+    });
   });
 });

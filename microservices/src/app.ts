@@ -1,7 +1,14 @@
-
+import { authDemoRoutes } from "./auth";
 import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
-
+import {
+  listProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  ProductServiceError,
+} from "./product";
 
 const CatalogProductSchema = t.Object({
   id: t.String(),
@@ -63,47 +70,47 @@ export const app = new Elysia()
   })
 
   // Product API
-  .group("/api/v1/Product", (app) =>
-    app
-      .get("/", () => ({ data: listProducts() }), {
+ .group("/api/v1/Product", (app) =>
+  app
+    .get("/", () => ({ data: listProducts() }))
+
+    .post(
+      "/",
+      ({ body, set }) => {
+        try {
+          const product = createProduct(body);
+          set.status = 201;
+          return { data: product };
+        } catch (error) {
+          if (error instanceof ProductServiceError) {
+            set.status = error.status;
+            return {
+              error: {
+                code: error.code,
+                message: error.message,
+              },
+            };
+          }
+
+          throw error;
+        }
+      },
+      {
+        body: CreateProductSchema,
         response: {
-          200: t.Object({
-            data: t.Array(ProductSchema),
-          }),
+          201: t.Object({ data: ProductSchema }),
+          409: ErrorResponseSchema,
           422: ErrorResponseSchema,
         },
-      })
-
-      .get(
-        "/:id",
-        ({ params, set }) => {
-          try {
-            return { data: getProductById(params.id) };
-          } catch (error) {
-            if (error instanceof ProductServiceError) {
-              set.status = error.status;
-              return {
-                error: {
-                  code: error.code,
-                  message: error.message,
-                },
-              };
-            }
-
-            throw error;
-          }
-        },
-        {
-          response: {
-            200: t.Object({ data: ProductSchema }),
-            404: ErrorResponseSchema,
-          },
-        },
-      )
-
-      throw error;
-    }
+      },
+    )
+)
+.get(
+  "/api/v1/catalog/products",
+  ({ query, set }) => {
+    // Catalog API
   },
+
   {
     body: CreateProductSchema,
     response: {
