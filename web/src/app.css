@@ -18,3 +18,11 @@ button,
 a {
   font: inherit;
 }
+
+.success {
+  color: green;
+}
+
+.error {
+  color: red;
+}

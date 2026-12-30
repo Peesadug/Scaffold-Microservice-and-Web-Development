@@ -16,9 +16,12 @@
       <p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Course starter</p>
       <h1 class="mt-1 text-3xl font-bold">Mini Ecommerce</h1>
     </div>
-    <a class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-white" href="#catalog">
-      Catalog
-    </a>
+    <a
+  class="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+  href="#catalog"
+>
+  Catalog
+</a>
   </header>
 
   <section class="grid gap-8 rounded-2xl bg-white p-8 shadow-sm md:grid-cols-[1.4fr_1fr] md:items-center">
@@ -35,7 +38,7 @@
         >
           เพิ่มสินค้าตัวอย่าง
         </button>
-        <span class="text-sm text-slate-700" aria-live="polite">จำนวนในตะกร้า: {itemCount}</span>
+        <span id="cart" class="text-sm text-slate-700" aria-live="polite">จำนวนในตะกร้า: {itemCount}</span>
       </div>
     </div>
 

@@ -5,11 +5,10 @@
 
   type LoadState = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
   type ErrorKind = 'http' | 'network' | 'invalid-data' | null;
-  let state = $state<LoadState>('idle');
-  let resources = $state<Resource[]>([]);
-  let errorKind = $state<ErrorKind>(null);
-  let errorMessage = $state('');
-
+  let state: LoadState = 'idle';
+  let resources: Resource[] = [];
+  let errorKind: ErrorKind = null;
+  let errorMessage = '';
   async function loadResources() {
     state = 'loading';
     errorKind = null;
