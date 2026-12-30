@@ -4,14 +4,26 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/**", ".svelte-kit/**", "build/**", "test-results/**", "playwright-report/**"],
+    ignores: [
+      "node_modules/**",
+      ".svelte-kit/**",
+      "build/**",
+      "test-results/**",
+      "playwright-report/**",
+    ],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   ...svelte.configs["flat/recommended"],
   {
-    files: ["**/*.svelte"],
+    files: ["**/*.svelte", "**/*.ts"],
     languageOptions: {
+      globals: {
+        fetch: "readonly",
+        Response: "readonly",
+        Request: "readonly",
+        SubmitEvent: "readonly",
+      },
       parserOptions: {
         parser: tseslint.parser,
       },

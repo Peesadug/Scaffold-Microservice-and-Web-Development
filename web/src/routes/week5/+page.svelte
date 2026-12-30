@@ -1,37 +1,32 @@
+
 <script lang="ts">
-  type CatalogItem = {
+  let loading = false;
+  let errorMessage = '';
+  let products: {
     id: string;
     name: string;
     unitPriceSatang: number;
-  };
+  }[] = [];
 
-  let catalog = $state<CatalogItem[]>([]);
-  let loading = $state(false);
-  let error = $state("");
-
-  async function loadCatalog() {
+  async function loadProducts() {
     loading = true;
-    error = "";
+    errorMessage = '';
 
     try {
-      const response = await globalThis.fetch("/week5/catalog.json");
+      const response = await fetch('/week5/catalog.json');
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        throw new Error('ไม่สามารถโหลดข้อมูลได้');
       }
 
-      const data: unknown = await response.json();
+      const data = await response.json();
 
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid data format");
-      }
-
-      catalog = data as CatalogItem[];
-    } catch (err) {
-      error = err instanceof Error
-        ? err.message
-        : "เกิดข้อผิดพลาด";
-      catalog = [];
+      products = data;
+    } catch (error) {
+      errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
     } finally {
       loading = false;
     }
@@ -42,22 +37,23 @@
   <title>Week 5 - Fetch</title>
 </svelte:head>
 
-<h1>Week 5 - Fetch Mock Data</h1>
+<main>
+  <h1>Week 5: Fetch</h1>
 
-<button onclick={loadCatalog} disabled={loading}>
-  {loading ? "กำลังโหลด..." : "โหลดข้อมูลจำลอง"}
-</button>
+  <button onclick={loadProducts} disabled={loading}>
+    {loading ? 'กำลังโหลด...' : 'โหลดข้อมูลจำลอง'}
+  </button>
 
-<div id="catalog-result">
-  {#if error}
-    <p>{error}</p>
-  {:else if catalog.length > 0}
-    {#each catalog as item (item.id)}
-      <p>
-        {item.name} - {item.unitPriceSatang} สตางค์
-      </p>
-    {/each}
-  {:else}
-    <p>ยังไม่มีข้อมูล กรุณากดโหลดข้อมูล</p>
+  {#if errorMessage}
+    <p role="alert">{errorMessage}</p>
   {/if}
-</div>
+
+  <section id="catalog-result" aria-live="polite">
+    {#each products as product (product.id)}
+      <article>
+        <h2>{product.name}</h2>
+        <p>{product.unitPriceSatang} สตางค์</p>
+      </article>
+    {/each}
+  </section>
+</main>
