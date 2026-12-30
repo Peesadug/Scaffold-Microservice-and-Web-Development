@@ -23,6 +23,14 @@ test("Tab ตามลำดับและเห็นกรอบ focus", asyn
   const controls = [
     page.getByRole("link", { name: "สินค้า", exact: true }),
     page.getByRole("link", { name: "ตะกร้าตัวอย่าง", exact: true }),
+
+    // Product controls
+    page.getByLabel("จำนวนสมุดบันทึก (1–99 ชิ้น)", { exact: true }),
+    page.locator('[data-add-product="notebook"]'),
+    page.getByLabel("จำนวนปากกา (1–99 ชิ้น)", { exact: true }),
+    page.locator('[data-add-product="pen"]'),
+
+    // Interest form
     page.getByLabel("สินค้าที่สนใจ", { exact: true }),
     page.getByLabel("จำนวนที่สนใจ", { exact: true }),
     page.getByRole("button", { name: "ทดลองส่งข้อมูล", exact: true }),
